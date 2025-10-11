@@ -1,0 +1,2917 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Costo por Hora - Versión Optimizada</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-50: #eef2ff;
+            --primary-100: #e0e7ff;
+            --primary-500: #6366f1;
+            --primary-600: #4f46e5;
+            --primary-700: #4338ca;
+            --primary-900: #312e81;
+
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+
+            --green-400: #4ade80;
+            --green-500: #22c55e;
+            --green-600: #16a34a;
+            --green-700: #15803d;
+
+            --blue-400: #60a5fa;
+            --blue-500: #3b82f6;
+            --blue-600: #2563eb;
+
+            --yellow-400: #facc15;
+            --yellow-500: #eab308;
+            --yellow-600: #ca8a04;
+
+            --red-400: #f87171;
+            --red-500: #ef4444;
+            --red-600: #dc2626;
+
+            --purple-400: #c084fc;
+            --purple-500: #a855f7;
+            --purple-600: #9333ea;
+
+            --orange-400: #fb923c;
+            --orange-500: #f97316;
+            --pink-600: #db2777;
+            --cyan-400: #22d3ee;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--gray-900) 0%, #0f172a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                padding: 2rem;
+            }
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-400) 0%, var(--purple-400) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .title {
+                font-size: 3.5rem;
+            }
+        }
+
+        .subtitle {
+            color: var(--gray-400);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--green-600) 0%, var(--green-700) 100%);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, var(--blue-600) 0%, var(--blue-500) 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--yellow-600) 0%, var(--yellow-500) 100%);
+            color: white;
+        }
+
+        .btn-purple {
+            background: linear-gradient(135deg, var(--purple-600) 0%, var(--purple-500) 100%);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--red-600) 0%, var(--red-500) 100%);
+            color: white;
+        }
+
+        /* Data Management Controls */
+        .data-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            border-bottom: 2px solid var(--gray-700);
+            margin-bottom: 2rem;
+            gap: 0.25rem;
+        }
+
+        .tab-button {
+            padding: 1rem 1.5rem;
+            background: transparent;
+            color: var(--gray-300);
+            border: none;
+            border-radius: 0.5rem 0.5rem 0 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        @media (min-width: 768px) {
+            .tab-button {
+                font-size: 1rem;
+            }
+        }
+
+        .tab-button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, var(--primary-600) 0%, var(--purple-600) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: linear-gradient(145deg, var(--gray-800) 0%, var(--gray-700) 100%);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--gray-600);
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-400);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-1 { grid-template-columns: 1fr; }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+        @media (max-width: 1024px) {
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .grid-3 { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 640px) {
+            .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--gray-300);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--gray-700);
+            border: 2px solid var(--gray-600);
+            border-radius: 0.5rem;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: var(--gray-400);
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            max-height: 24rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--gray-600);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: var(--gray-800);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: var(--gray-300);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            position: sticky;
+            top: 0;
+        }
+
+        .table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-700);
+        }
+
+        .table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Stats Cards */
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            background: linear-gradient(145deg, var(--gray-800) 0%, var(--gray-700) 100%);
+            border: 1px solid var(--gray-600);
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray-400);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .quick-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+        }
+
+        .quick-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .quick-action .icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .quick-action .text {
+            font-size: 0.9rem;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-tecnico {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--blue-400);
+        }
+
+        .badge-admin {
+            background: rgba(234, 179, 8, 0.2);
+            color: var(--yellow-400);
+        }
+
+        .badge-supervisor {
+            background: rgba(168, 85, 247, 0.2);
+            color: var(--purple-400);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background: var(--gray-700);
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--green-500), var(--green-400));
+            border-radius: 9999px;
+            transition: width 0.3s ease;
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1000;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, var(--green-600), var(--green-500));
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, var(--red-600), var(--red-500));
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .font-mono {
+            font-family: 'SF Mono', Consolas, 'Liberation Mono', Menlo, monospace;
+        }
+
+        .font-bold {
+            font-weight: 700;
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+        }
+
+        .text-xs {
+            font-size: 0.75rem;
+        }
+
+        .text-lg {
+            font-size: 1.125rem;
+        }
+
+        .text-xl {
+            font-size: 1.25rem;
+        }
+
+        .text-2xl {
+            font-size: 1.5rem;
+        }
+
+        .text-3xl {
+            font-size: 1.875rem;
+        }
+
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .mb-8 { margin-bottom: 2rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mt-6 { margin-top: 1.5rem; }
+
+        .space-y-4 > * + * { margin-top: 1rem; }
+        .space-y-6 > * + * { margin-top: 1.5rem; }
+
+        /* Color Utilities */
+        .text-green-400 { color: var(--green-400); }
+        .text-blue-400 { color: var(--blue-400); }
+        .text-yellow-400 { color: var(--yellow-400); }
+        .text-purple-400 { color: var(--purple-400); }
+        .text-red-400 { color: var(--red-400); }
+        .text-orange-400 { color: var(--orange-400); }
+        .text-cyan-400 { color: var(--cyan-400); }
+        .text-gray-300 { color: var(--gray-300); }
+        .text-gray-400 { color: var(--gray-400); }
+        .text-gray-500 { color: var(--gray-500); }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 280px;
+            width: 100%;
+            background: var(--gray-800);
+            border-radius: 0.5rem;
+            padding: 1rem;
+        }
+
+        .chart-container canvas {
+            max-height: 240px;
+        }
+
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 220px;
+                padding: 0.5rem;
+            }
+            .chart-container canvas {
+                max-height: 180px;
+            }
+        }
+
+        /* Loading state for charts */
+        .chart-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 240px;
+            color: var(--gray-400);
+            font-size: 0.9rem;
+        }
+
+        .chart-loading::after {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--gray-600);
+            border-top: 2px solid var(--primary-500);
+            border-radius: 50%;
+            margin-left: 0.5rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .title {
+                font-size: 2rem;
+            }
+
+            .data-controls {
+                gap: 0.5rem;
+            }
+
+            .btn {
+                font-size: 0.8rem;
+                padding: 0.5rem 1rem;
+            }
+
+            .card {
+                padding: 1rem;
+            }
+        }
+
+        /* Loading Animation */
+        .pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: .5;
+            }
+        }
+
+        /* Hover Effects */
+        .hover-lift {
+            transition: all 0.2s ease;
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--gray-800);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary-600), var(--primary-500));
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-400));
+        }
+
+        /* Custom Slider */
+        .slider {
+            -webkit-appearance: none;
+            background: var(--gray-700);
+            outline: none;
+            border-radius: 4px;
+            height: 8px;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-600), var(--primary-500));
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-400));
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-600), var(--primary-500));
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Input focus styles */
+        .form-input:focus, .form-select:focus {
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        /* Special highlight card */
+        .highlight-card {
+            border: 2px solid var(--primary-500);
+            background: linear-gradient(145deg, rgba(79, 70, 229, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);
+        }
+    </style>
+</head>
+<body>
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <span id="notification-text">Datos guardados correctamente</span>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="title">Panel de Costos Operativos</h1>
+            <p class="subtitle">Calcula el costo real por hora de tus técnicos para asegurar la rentabilidad</p>
+
+            <!-- Data Management Controls -->
+            <div class="data-controls">
+                <button id="btn-guardar" class="btn btn-success">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3-3m0 0l-3 3m3-3v12"></path>
+                    </svg>
+                    Guardar Datos
+                </button>
+                <button id="btn-cargar" class="btn btn-info">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a2 2 0 002-2v-1m-4-8l-4-4m0 0L7 8m4-4v12"></path>
+                    </svg>
+                    Cargar Datos
+                </button>
+                <button id="btn-exportar" class="btn btn-purple">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path>
+                    </svg>
+                    Exportar Reporte
+                </button>
+                <input type="file" id="file-input" accept=".json" style="display: none;">
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="tab-button active" data-tab="tab-dashboard">Dashboard</button>
+            <button class="tab-button" data-tab="tab-gastos">Gastos Indirectos</button>
+            <button class="tab-button" data-tab="tab-personal">Personal</button>
+            <button class="tab-button" data-tab="tab-horas">Horas Productivas</button>
+            <button class="tab-button" data-tab="tab-analisis">Análisis</button>
+            <button class="tab-button" data-tab="tab-proyecto">Proyectos</button>
+        </nav>
+
+        <!-- Tab Contents -->
+        <main>
+            <!-- Dashboard Tab -->
+            <div id="tab-dashboard" class="tab-content active">
+                <!-- Summary Cards -->
+                <div class="grid grid-4 mb-8">
+                    <div class="stat-card card-hover">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-label">Total Gastos</div>
+                        <div id="dash-total-gastos" class="stat-value text-green-400">$0.00</div>
+                    </div>
+                    <div class="stat-card card-hover">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-label">Personal Activo</div>
+                        <div id="dash-total-personal" class="stat-value text-blue-400">0</div>
+                    </div>
+                    <div class="stat-card card-hover">
+                        <div class="stat-icon">⏰</div>
+                        <div class="stat-label">Horas Productivas</div>
+                        <div id="dash-total-horas" class="stat-value text-yellow-400">0</div>
+                    </div>
+                    <div class="stat-card card-hover">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-label">Costo Promedio/Hora</div>
+                        <div id="dash-costo-promedio" class="stat-value text-purple-400">$0.00</div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid grid-2 mb-8">
+                    <div class="card card-hover">
+                        <h3 class="card-title">📈 Evolución de Gastos</h3>
+                        <div class="chart-container" id="gastos-time-container">
+                            <div class="chart-loading">Cargando gráfico...</div>
+                        </div>
+                    </div>
+                    <div class="card card-hover">
+                        <h3 class="card-title">👥 Distribución de Personal</h3>
+                        <div class="chart-container" id="personal-chart-container">
+                            <div class="chart-loading">Cargando gráfico...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card">
+                    <h3 class="card-title">⚡ Acciones Rápidas</h3>
+                    <div class="quick-actions">
+                        <button class="quick-action btn-primary" data-tab="tab-gastos">
+                            <div class="icon">💰</div>
+                            <span class="text">Agregar Gasto</span>
+                        </button>
+                        <button class="quick-action btn-success" data-tab="tab-personal">
+                            <div class="icon">👥</div>
+                            <span class="text">Nuevo Empleado</span>
+                        </button>
+                        <button class="quick-action btn-warning" data-tab="tab-horas">
+                            <div class="icon">⏰</div>
+                            <span class="text">Registrar Horas</span>
+                        </button>
+                        <button class="quick-action btn-purple" data-tab="tab-analisis">
+                            <div class="icon">📊</div>
+                            <span class="text">Ver Análisis</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gastos Indirectos Tab -->
+            <div id="tab-gastos" class="tab-content">
+                <div class="grid grid-2">
+                    <div class="card card-hover">
+                        <h2 class="card-title">💰 Registrar Gasto Indirecto</h2>
+                        <form id="form-gasto" class="space-y-4">
+                            <div class="form-group">
+                                <label for="gasto-descripcion" class="form-label">Descripción</label>
+                                <input type="text" id="gasto-descripcion" class="form-input" placeholder="Ej: Renta de oficina" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="gasto-categoria" class="form-label">Categoría</label>
+                                <select id="gasto-categoria" class="form-select">
+                                    <option>Vivienda / Renta</option>
+                                    <option>Herramientas</option>
+                                    <option>Transporte / Combustible</option>
+                                    <option>Servicios Públicos</option>
+                                    <option>Marketing</option>
+                                    <option>Seguros</option>
+                                    <option>Mantenimiento</option>
+                                    <option>Capacitación</option>
+                                    <option>Otros</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-2">
+                                <div class="form-group">
+                                    <label for="gasto-monto" class="form-label">Monto (USD)</label>
+                                    <input type="number" id="gasto-monto" min="0" step="0.01" class="form-input" placeholder="500.00" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="gasto-fecha" class="form-label">Fecha</label>
+                                    <input type="month" id="gasto-fecha" class="form-input">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                Agregar Gasto
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="card-title">📋 Gastos Registrados</h2>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Descripción</th>
+                                        <th>Fecha</th>
+                                        <th>Monto</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lista-gastos">
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="card mt-4">
+                            <div class="text-right">
+                                <span class="text-lg">Total Gastos: </span>
+                                <span id="total-gastos" class="text-2xl font-bold text-green-400">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Personal Tab -->
+            <div id="tab-personal" class="tab-content">
+                <div class="grid grid-2">
+                    <div class="card card-hover">
+                        <h2 class="card-title">👥 Registrar Personal</h2>
+                        <form id="form-personal" class="space-y-4">
+                            <div class="form-group">
+                                <label for="personal-nombre" class="form-label">Nombre Completo</label>
+                                <input type="text" id="personal-nombre" class="form-input" placeholder="Ej: Juan Pérez" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="personal-tipo" class="form-label">Tipo de Personal</label>
+                                <select id="personal-tipo" class="form-select">
+                                    <option value="tecnico">Técnico (Costo Directo)</option>
+                                    <option value="admin">Administrativo (Costo Indirecto)</option>
+                                    <option value="supervisor">Supervisor</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-2">
+                                <div class="form-group">
+                                    <label for="personal-salario" class="form-label">Salario Mensual (USD)</label>
+                                    <input type="number" id="personal-salario" min="0" step="0.01" class="form-input" placeholder="1200.00" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="personal-fecha-ingreso" class="form-label">Fecha de Ingreso</label>
+                                    <input type="date" id="personal-fecha-ingreso" class="form-input">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                Agregar Personal
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="card-title">📊 Plantilla de Personal</h2>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Tipo</th>
+                                        <th>Salario</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lista-personal">
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="grid grid-3 mt-4">
+                            <div class="stat-card">
+                                <div class="stat-label text-blue-400">Técnicos</div>
+                                <div id="count-tecnicos" class="stat-value">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label text-yellow-400">Administrativos</div>
+                                <div id="count-admin" class="stat-value">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label text-purple-400">Supervisores</div>
+                                <div id="count-supervisores" class="stat-value">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Horas Productivas Tab -->
+            <div id="tab-horas" class="tab-content">
+                <div class="grid grid-2">
+                    <div class="card card-hover">
+                        <h2 class="card-title">⏰ Registrar Horas Productivas</h2>
+                        <form id="form-horas" class="space-y-4">
+                            <div class="form-group">
+                                <label for="horas-tecnico" class="form-label">Técnico</label>
+                                <select id="horas-tecnico" class="form-select" required>
+                                    <option value="">-- Seleccione un técnico --</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-2">
+                                <div class="form-group">
+                                    <label for="horas-cantidad" class="form-label">Horas del Mes</label>
+                                    <input type="number" id="horas-cantidad" min="1" max="744" class="form-input" placeholder="160" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="horas-mes" class="form-label">Mes</label>
+                                    <input type="month" id="horas-mes" class="form-input">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="horas-eficiencia" class="form-label">Eficiencia (%)</label>
+                                <input type="number" id="horas-eficiencia" min="0" max="100" value="85" class="form-input">
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                Registrar Horas
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="card-title">📈 Resumen de Productividad</h2>
+                        <div class="table-container mb-4">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Técnico</th>
+                                        <th>Mes</th>
+                                        <th>Horas</th>
+                                        <th>Eficiencia</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lista-horas">
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="grid grid-2">
+                            <div class="stat-card">
+                                <div class="stat-label text-yellow-400">Total Horas</div>
+                                <div id="total-horas" class="stat-value">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label text-green-400">Eficiencia Promedio</div>
+                                <div id="eficiencia-promedio" class="stat-value">0%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Análisis Tab -->
+            <div id="tab-analisis" class="tab-content">
+                <div class="text-center mb-6">
+                    <button id="btn-generar-reporte" class="btn btn-primary btn-lg pulse">
+                        🔄 Generar Análisis Completo
+                    </button>
+                </div>
+
+                <!-- Margin Control -->
+                <div id="margin-control" class="hidden card mb-6">
+                    <div class="flex flex-wrap items-center justify-center gap-4">
+                        <div class="flex items-center gap-2">
+                            <label for="margin-slider" class="font-medium text-gray-300">Margen de Ganancia Deseado:</label>
+                            <span id="margin-display" class="font-bold text-lg text-indigo-400">25%</span>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="text-sm text-gray-400">10%</span>
+                            <input type="range" id="margin-slider" min="10" max="100" value="25"
+                                   class="w-48 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider">
+                            <span class="text-sm text-gray-400">100%</span>
+                        </div>
+                        <button id="btn-actualizar-margen" class="btn btn-info btn-sm">
+                            📊 Actualizar Análisis
+                        </button>
+                    </div>
+                </div>
+
+                <div id="reporte-resultados" class="hidden space-y-6">
+                    <!-- KPI Cards Row 1 -->
+                    <div class="grid grid-4">
+                        <div class="stat-card card-hover">
+                            <div class="stat-icon">💰</div>
+                            <div class="stat-label">Costos Indirectos Totales</div>
+                            <div id="reporte-total-indirectos" class="stat-value text-green-400">$0.00</div>
+                        </div>
+                        <div class="stat-card card-hover">
+                            <div class="stat-icon">👷</div>
+                            <div class="stat-label">Costos Directos Totales</div>
+                            <div id="reporte-total-directos" class="stat-value text-blue-400">$0.00</div>
+                        </div>
+                        <div class="stat-card card-hover">
+                            <div class="stat-icon">⏰</div>
+                            <div class="stat-label">Horas Productivas Totales</div>
+                            <div id="reporte-total-horas" class="stat-value text-yellow-400">0</div>
+                        </div>
+                        <div class="stat-card card-hover highlight-card">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-label">Tasa Gasto General</div>
+                            <div id="reporte-tasa-indirecta" class="stat-value">$0.00/h</div>
+                        </div>
+                    </div>
+
+                    <!-- KPI Cards Row 2 -->
+                    <div class="grid grid-3" style="margin-top: 1.5rem;">
+                        <div class="stat-card card-hover">
+                            <div class="stat-icon">🎯</div>
+                            <div class="stat-label">Margen de Ganancia (25%)</div>
+                            <div id="reporte-roi" class="stat-value text-purple-400">0%</div>
+                        </div>
+                        <div class="stat-card card-hover highlight-card">
+                            <div class="stat-icon">⚖️</div>
+                            <div class="stat-label">Relación Indirectos/Directos</div>
+                            <div id="reporte-relacion-costos" class="stat-value text-orange-400">0%</div>
+                        </div>
+                        <div class="stat-card card-hover">
+                            <div class="stat-icon">💵</div>
+                            <div class="stat-label">Costo Total Promedio/Hora</div>
+                            <div id="reporte-costo-total-hora" class="stat-value text-cyan-400">$0.00</div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="grid grid-2" style="margin-bottom: 1.5rem;">
+                        <div class="card card-hover">
+                            <h3 class="card-title">⚖️ Estructura de Costos</h3>
+                            <div class="chart-container" id="estructura-costos-container">
+                                <div class="chart-loading">Generando análisis...</div>
+                            </div>
+                        </div>
+                        <div class="card card-hover">
+                            <h3 class="card-title">📊 Distribución de Gastos Indirectos</h3>
+                            <div class="chart-container" id="gastos-container">
+                                <div class="chart-loading">Generando análisis...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-2">
+                        <div class="card card-hover">
+                            <h3 class="card-title">📈 Productividad vs Costo</h3>
+                            <div class="chart-container" id="productividad-container">
+                                <div class="chart-loading">Generando análisis...</div>
+                            </div>
+                        </div>
+                        <div class="card card-hover">
+                            <h3 class="card-title">📉 Tendencia de Costos</h3>
+                            <div class="chart-container" id="tendencia-container">
+                                <div class="chart-loading">Generando análisis...</div>
+                            </div>
+                        </div>
+                        <div class="card card-hover">
+                            <h3 class="card-title">⚡ Eficiencia por Técnico</h3>
+                            <div class="chart-container" id="eficiencia-container">
+                                <div class="chart-loading">Generando análisis...</div>
+                            </div>
+                        </div>
+                        <div class="card card-hover">
+                            <h3 class="card-title">💰 Análisis de Rentabilidad</h3>
+                            <div class="chart-container" id="rentabilidad-container">
+                                <div class="chart-loading">Generando análisis...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Analysis Table -->
+                    <div class="card">
+                        <h3 class="card-title">📋 Análisis Detallado por Técnico</h3>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Técnico</th>
+                                        <th>Costo Directo/h</th>
+                                        <th>Costo Indirecto/h</th>
+                                        <th>Costo Total/h</th>
+                                        <th>Eficiencia</th>
+                                        <th>Productividad</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reporte-tabla-tecnicos">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Proyectos Tab -->
+            <div id="tab-proyecto" class="tab-content">
+                <div class="card mb-6">
+                    <h2 class="card-title">🎯 Calculadora de Costo por Proyecto</h2>
+                    <p class="text-gray-400 mb-6">Usa los datos del análisis para calcular el costo de un proyecto específico. Genera el análisis primero.</p>
+
+                    <div class="grid grid-2">
+                        <div class="space-y-6">
+                            <div class="card">
+                                <h3 class="text-xl font-bold mb-4">Información del Proyecto</h3>
+                                <form id="form-proyecto-info" class="space-y-4">
+                                    <div class="form-group">
+                                        <label for="proyecto-nombre" class="form-label">Nombre del Proyecto</label>
+                                        <input type="text" id="proyecto-nombre" class="form-input" placeholder="Ej: Instalación Sistema HVAC" required>
+                                    </div>
+                                    <div class="grid grid-2">
+                                        <div class="form-group">
+                                            <label for="proyecto-cliente" class="form-label">Cliente</label>
+                                            <input type="text" id="proyecto-cliente" class="form-input" placeholder="Nombre del cliente">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="proyecto-margen" class="form-label">Margen Deseado (%)</label>
+                                            <input type="number" id="proyecto-margen" min="0" max="100" class="form-input" placeholder="25">
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <div class="card">
+                                <h3 class="text-xl font-bold mb-4">Asignación de Horas</h3>
+                                <form id="form-proyecto">
+                                    <div id="lista-tecnicos-proyecto" class="space-y-4 table-container">
+                                    </div>
+                                    <button type="submit" id="btn-calcular-proyecto" class="btn btn-primary mt-6" style="width: 100%;">
+                                        💰 Calcular Costo del Proyecto
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div id="proyecto-resultados" class="card hidden">
+                            <h3 class="text-xl font-bold text-green-400 mb-4">Resultados del Proyecto</h3>
+                            <div class="space-y-4">
+                                <div class="card">
+                                    <div class="grid grid-1">
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-gray-300">Nombre:</span>
+                                            <span id="resultado-proyecto-nombre" class="font-bold">-</span>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-gray-300">Cliente:</span>
+                                            <span id="resultado-proyecto-cliente" class="font-bold">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-2">
+                                    <div class="stat-card">
+                                        <div class="stat-label text-yellow-400">Total Horas</div>
+                                        <div id="proyecto-total-horas" class="stat-value">0</div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-label text-blue-400">Costo Base</div>
+                                        <div id="proyecto-costo-total" class="stat-value">$0.00</div>
+                                    </div>
+                                </div>
+
+                                <div class="card highlight-card">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <span class="text-green-400">Precio con Margen:</span>
+                                        <span id="proyecto-precio-margen" class="text-2xl font-bold text-green-400">$0.00</span>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-green-400">Ganancia Estimada:</span>
+                                        <span id="proyecto-ganancia" class="text-xl font-bold text-green-400">$0.00</span>
+                                    </div>
+                                </div>
+
+                                <div class="highlight-card">
+                                    <div class="flex justify-between items-center">
+                                        <span>Costo Promedio Hora-Hombre:</span>
+                                        <span id="proyecto-costo-hora-hombre" class="text-2xl font-bold">$0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-6">
+                                <button id="btn-guardar-proyecto" class="btn btn-success" style="width: 100%;">
+                                    💾 Guardar Proyecto
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Proyectos Guardados -->
+                <div class="card">
+                    <h3 class="card-title">📋 Proyectos Guardados</h3>
+                    <div id="lista-proyectos-guardados" class="space-y-4 table-container">
+                        <p class="text-gray-400 text-center">No hay proyectos guardados</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        class CostManagementApp {
+            constructor() {
+                this.initializeData();
+                this.initializeElements();
+                this.initializeEventListeners();
+                this.setDefaultDates();
+                this.loadDataFromStorage();
+                this.updateDashboard();
+            }
+
+            initializeData() {
+                this.gastos = [];
+                this.personal = [];
+                this.horas = {};
+                this.reportData = { tasaIndirecta: 0, costosTecnicos: {} };
+                this.proyectosGuardados = [];
+                this.charts = {};
+                this.currentMargin = 25; // Default 25% margin
+            }
+
+            initializeElements() {
+                // Tabs
+                this.tabButtons = document.querySelectorAll('.tab-button');
+                this.tabContents = document.querySelectorAll('.tab-content');
+
+                // Forms
+                this.formGasto = document.getElementById('form-gasto');
+                this.formPersonal = document.getElementById('form-personal');
+                this.formHoras = document.getElementById('form-horas');
+                this.formProyecto = document.getElementById('form-proyecto');
+                this.formProyectoInfo = document.getElementById('form-proyecto-info');
+
+                // Lists and displays
+                this.listaGastos = document.getElementById('lista-gastos');
+                this.listaPersonal = document.getElementById('lista-personal');
+                this.listaHoras = document.getElementById('lista-horas');
+                this.listaTecnicosProyecto = document.getElementById('lista-tecnicos-proyecto');
+                this.listaProyectosGuardados = document.getElementById('lista-proyectos-guardados');
+
+                // Totals and summaries
+                this.totalGastosEl = document.getElementById('total-gastos');
+                this.totalHorasEl = document.getElementById('total-horas');
+                this.horasTecnicoSelect = document.getElementById('horas-tecnico');
+
+                // Dashboard elements
+                this.dashElements = {
+                    totalGastos: document.getElementById('dash-total-gastos'),
+                    totalPersonal: document.getElementById('dash-total-personal'),
+                    totalHoras: document.getElementById('dash-total-horas'),
+                    costoPromedio: document.getElementById('dash-costo-promedio')
+                };
+
+                // Data management buttons
+                this.btnGuardar = document.getElementById('btn-guardar');
+                this.btnCargar = document.getElementById('btn-cargar');
+                this.btnExportar = document.getElementById('btn-exportar');
+                this.fileInput = document.getElementById('file-input');
+
+                // Report elements
+                this.btnGenerarReporte = document.getElementById('btn-generar-reporte');
+                this.reporteResultados = document.getElementById('reporte-resultados');
+                this.proyectoResultados = document.getElementById('proyecto-resultados');
+
+                // Margin control elements
+                this.marginControl = document.getElementById('margin-control');
+                this.marginSlider = document.getElementById('margin-slider');
+                this.marginDisplay = document.getElementById('margin-display');
+                this.btnActualizarMargen = document.getElementById('btn-actualizar-margen');
+            }
+
+            initializeEventListeners() {
+                // Tab navigation
+                this.tabButtons.forEach(button => {
+                    button.addEventListener('click', () => this.switchTab(button));
+                });
+
+                // Quick actions
+                document.querySelectorAll('.quick-action').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const tab = document.querySelector(`[data-tab="${button.dataset.tab}"]`);
+                        if (tab) this.switchTab(tab);
+                    });
+                });
+
+                // Form submissions
+                this.formGasto.addEventListener('submit', (e) => this.handleGastoSubmit(e));
+                this.formPersonal.addEventListener('submit', (e) => this.handlePersonalSubmit(e));
+                this.formHoras.addEventListener('submit', (e) => this.handleHorasSubmit(e));
+                this.formProyecto.addEventListener('submit', (e) => this.handleProyectoSubmit(e));
+
+                // Data management
+                this.btnGuardar.addEventListener('click', () => this.guardarDatos());
+                this.btnCargar.addEventListener('click', () => this.fileInput.click());
+                this.btnExportar.addEventListener('click', () => this.exportarReporte());
+                this.fileInput.addEventListener('change', (e) => this.cargarDatos(e));
+
+                // Report generation
+                this.btnGenerarReporte.addEventListener('click', () => this.calcularYRenderizarReporteGeneral());
+
+                // Margin control
+                this.marginSlider.addEventListener('input', (e) => this.updateMarginDisplay(e.target.value));
+                this.btnActualizarMargen.addEventListener('click', () => this.updateAnalysisWithNewMargin());
+
+                // Project saving
+                const btnGuardarProyecto = document.getElementById('btn-guardar-proyecto');
+                if (btnGuardarProyecto) {
+                    btnGuardarProyecto.addEventListener('click', () => this.guardarProyecto());
+                }
+            }
+
+            setDefaultDates() {
+                const currentMonth = new Date().toISOString().slice(0, 7);
+                const gastoFecha = document.getElementById('gasto-fecha');
+                const horasMes = document.getElementById('horas-mes');
+                const personalFecha = document.getElementById('personal-fecha-ingreso');
+
+                if (gastoFecha) gastoFecha.value = currentMonth;
+                if (horasMes) horasMes.value = currentMonth;
+                if (personalFecha) personalFecha.value = new Date().toISOString().slice(0, 10);
+            }
+
+            switchTab(button) {
+                this.tabButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                this.tabContents.forEach(content => content.classList.remove('active'));
+                document.getElementById(button.dataset.tab).classList.add('active');
+            }
+
+            showNotification(message, type = 'success') {
+                const notification = document.getElementById('notification');
+                const text = document.getElementById('notification-text');
+
+                text.textContent = message;
+                notification.className = `notification ${type} show`;
+
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+
+            updateMarginDisplay(value) {
+                this.marginDisplay.textContent = `${value}%`;
+            }
+
+            updateAnalysisWithNewMargin() {
+                this.currentMargin = parseInt(this.marginSlider.value);
+                this.showNotification(`Margen actualizado a ${this.currentMargin}%`, 'success');
+
+                // Update margin label in the KPI card
+                const margenLabel = document.querySelector('[id="reporte-roi"]').parentElement.querySelector('.stat-label');
+                margenLabel.textContent = `Margen de Ganancia (${this.currentMargin}%)`;
+
+                // Recalculate and update all margin-dependent displays
+                this.recalculateMarginDependentData();
+            }
+
+            recalculateMarginDependentData() {
+                // Recalculate ROI with new margin
+                const totalIndirectos = this.gastos.reduce((sum, g) => sum + g.monto, 0);
+                const totalHorasValue = Object.values(this.horas).reduce((sum, h) => sum + (h.horas || 0), 0);
+                const tasaIndirecta = totalHorasValue > 0 ? totalIndirectos / totalHorasValue : 0;
+
+                const tecnicos = this.personal.filter(p => p.tipo === 'tecnico');
+                let costoTotalPromedioHora = 0;
+
+                if (tecnicos.length > 0 && totalHorasValue > 0) {
+                    let totalCostoDirecto = 0;
+                    let totalHorasTecnicos = 0;
+
+                    tecnicos.forEach(tecnico => {
+                        const horasTecnico = Object.values(this.horas)
+                            .filter(h => h.tecnicoId == tecnico.id)
+                            .reduce((sum, h) => sum + h.horas, 0);
+
+                        if (horasTecnico > 0) {
+                            totalCostoDirecto += tecnico.salario;
+                            totalHorasTecnicos += horasTecnico;
+                        }
+                    });
+
+                    const costoDirectoPromedio = totalHorasTecnicos > 0 ? totalCostoDirecto / totalHorasTecnicos : 0;
+                    costoTotalPromedioHora = costoDirectoPromedio + tasaIndirecta;
+                }
+
+                // Recalculate margin with new percentage
+                const precioConMargen = costoTotalPromedioHora * (1 + this.currentMargin / 100);
+                const ganancia = precioConMargen - costoTotalPromedioHora;
+                const margenReal = costoTotalPromedioHora > 0 ? (ganancia / precioConMargen * 100) : 0;
+
+                // Update display
+                document.getElementById('reporte-roi').textContent = `${margenReal.toFixed(1)}%`;
+
+                // Regenerate charts that depend on margin
+                setTimeout(() => this.generarGraficaRentabilidad(), 100);
+            }
+
+            // Data Management Methods
+            guardarDatos() {
+                const data = {
+                    gastos: this.gastos,
+                    personal: this.personal,
+                    horas: this.horas,
+                    proyectosGuardados: this.proyectosGuardados,
+                    timestamp: new Date().toISOString()
+                };
+
+                localStorage.setItem('costosApp_data', JSON.stringify(data));
+                this.showNotification('Datos guardados correctamente');
+            }
+
+            loadDataFromStorage() {
+                const savedData = localStorage.getItem('costosApp_data');
+                if (savedData) {
+                    try {
+                        const data = JSON.parse(savedData);
+                        this.gastos = data.gastos || [];
+                        this.personal = data.personal || [];
+                        this.horas = data.horas || {};
+                        this.proyectosGuardados = data.proyectosGuardados || [];
+
+                        this.renderAll();
+                        this.showNotification('Datos cargados automáticamente', 'success');
+                    } catch (error) {
+                        console.error('Error loading data:', error);
+                    }
+                }
+            }
+
+            cargarDatos(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        this.gastos = data.gastos || [];
+                        this.personal = data.personal || [];
+                        this.horas = data.horas || {};
+                        this.proyectosGuardados = data.proyectosGuardados || [];
+
+                        this.renderAll();
+                        this.showNotification('Datos cargados correctamente');
+                    } catch (error) {
+                        this.showNotification('Error al cargar el archivo', 'error');
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            exportarReporte() {
+                const data = {
+                    gastos: this.gastos,
+                    personal: this.personal,
+                    horas: this.horas,
+                    reportData: this.reportData,
+                    proyectosGuardados: this.proyectosGuardados,
+                    generatedAt: new Date().toISOString(),
+                    summary: {
+                        totalGastos: this.gastos.reduce((sum, g) => sum + g.monto, 0),
+                        totalPersonal: this.personal.length,
+                        totalHoras: Object.values(this.horas).reduce((sum, h) => sum + (h.horas || 0), 0)
+                    }
+                };
+
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `reporte_costos_${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+
+                this.showNotification('Reporte exportado correctamente');
+            }
+
+            // Form Handlers
+            handleGastoSubmit(e) {
+                e.preventDefault();
+                const descripcion = document.getElementById('gasto-descripcion').value;
+                const categoria = document.getElementById('gasto-categoria').value;
+                const monto = parseFloat(document.getElementById('gasto-monto').value);
+                const fecha = document.getElementById('gasto-fecha').value;
+
+                if (descripcion && monto > 0) {
+                    this.gastos.push({
+                        id: Date.now(),
+                        descripcion,
+                        categoria,
+                        monto,
+                        fecha: fecha || new Date().toISOString().slice(0, 7)
+                    });
+                    this.renderGastos();
+                    this.updateDashboard();
+                    this.formGasto.reset();
+                    this.setDefaultDates();
+                    this.guardarDatos();
+                }
+            }
+
+            handlePersonalSubmit(e) {
+                e.preventDefault();
+                const nombre = document.getElementById('personal-nombre').value;
+                const tipo = document.getElementById('personal-tipo').value;
+                const salario = parseFloat(document.getElementById('personal-salario').value);
+                const fechaIngreso = document.getElementById('personal-fecha-ingreso').value;
+
+                if (nombre && salario > 0) {
+                    const newPerson = {
+                        id: Date.now(),
+                        nombre,
+                        tipo,
+                        salario,
+                        fechaIngreso: fechaIngreso || new Date().toISOString().slice(0, 10)
+                    };
+                    this.personal.push(newPerson);
+
+                    if (tipo === 'admin') {
+                        this.gastos.push({
+                            id: `admin_${newPerson.id}`,
+                            descripcion: `Salario - ${nombre}`,
+                            categoria: 'Salarios Administrativos',
+                            monto: salario,
+                            fecha: new Date().toISOString().slice(0, 7)
+                        });
+                        this.renderGastos();
+                    }
+
+                    this.renderPersonal();
+                    this.updateDashboard();
+                    this.formPersonal.reset();
+                    this.setDefaultDates();
+                    this.guardarDatos();
+                }
+            }
+
+            handleHorasSubmit(e) {
+                e.preventDefault();
+                const tecnicoId = document.getElementById('horas-tecnico').value;
+                const cantidad = parseInt(document.getElementById('horas-cantidad').value);
+                const mes = document.getElementById('horas-mes').value;
+                const eficiencia = parseInt(document.getElementById('horas-eficiencia').value) || 85;
+
+                if (tecnicoId && cantidad > 0) {
+                    const key = `${tecnicoId}_${mes}`;
+                    this.horas[key] = {
+                        tecnicoId,
+                        horas: cantidad,
+                        mes,
+                        eficiencia
+                    };
+                    this.renderHoras();
+                    this.updateDashboard();
+                    this.formHoras.reset();
+                    this.setDefaultDates();
+                    this.guardarDatos();
+                }
+            }
+
+            handleProyectoSubmit(e) {
+                e.preventDefault();
+                this.calcularProyecto();
+            }
+
+            // Render Methods
+            renderAll() {
+                this.renderGastos();
+                this.renderPersonal();
+                this.renderHoras();
+                this.renderProyectosGuardados();
+                this.updateDashboard();
+            }
+
+            renderGastos() {
+                this.listaGastos.innerHTML = '';
+                let total = 0;
+
+                this.gastos.forEach(gasto => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>
+                            <div class="font-bold">${gasto.descripcion}</div>
+                            <div class="text-xs text-gray-400">${gasto.categoria}</div>
+                        </td>
+                        <td class="text-sm text-gray-300">${gasto.fecha || 'N/A'}</td>
+                        <td class="font-mono text-green-400 font-bold">$${gasto.monto.toFixed(2)}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" data-id="${gasto.id}">
+                                Eliminar
+                            </button>
+                        </td>
+                    `;
+                    tr.querySelector('button').addEventListener('click', () => this.eliminarGasto(gasto.id));
+                    this.listaGastos.appendChild(tr);
+                    total += gasto.monto;
+                });
+
+                this.totalGastosEl.textContent = `$${total.toFixed(2)}`;
+            }
+
+            renderPersonal() {
+                this.listaPersonal.innerHTML = '';
+                this.horasTecnicoSelect.innerHTML = '<option value="">-- Seleccione un técnico --</option>';
+
+                let counts = { tecnico: 0, admin: 0, supervisor: 0 };
+
+                this.personal.forEach(p => {
+                    counts[p.tipo]++;
+
+                    const tr = document.createElement('tr');
+
+                    const badgeClass = p.tipo === 'tecnico' ? 'badge-tecnico' :
+                                     p.tipo === 'admin' ? 'badge-admin' : 'badge-supervisor';
+
+                    tr.innerHTML = `
+                        <td>
+                            <div class="font-bold">${p.nombre}</div>
+                            <div class="text-xs text-gray-400">Desde: ${p.fechaIngreso || 'N/A'}</div>
+                        </td>
+                        <td>
+                            <span class="badge ${badgeClass}">
+                                ${p.tipo.charAt(0).toUpperCase() + p.tipo.slice(1)}
+                            </span>
+                        </td>
+                        <td class="font-mono font-bold">$${p.salario.toFixed(2)}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" data-id="${p.id}">
+                                Eliminar
+                            </button>
+                        </td>
+                    `;
+                    tr.querySelector('button').addEventListener('click', () => this.eliminarPersonal(p.id));
+                    this.listaPersonal.appendChild(tr);
+
+                    if (p.tipo === 'tecnico') {
+                        const option = document.createElement('option');
+                        option.value = p.id;
+                        option.textContent = p.nombre;
+                        this.horasTecnicoSelect.appendChild(option);
+                    }
+                });
+
+                // Update counts
+                document.getElementById('count-tecnicos').textContent = counts.tecnico;
+                document.getElementById('count-admin').textContent = counts.admin;
+                document.getElementById('count-supervisores').textContent = counts.supervisor;
+            }
+
+            renderHoras() {
+                this.listaHoras.innerHTML = '';
+                let totalHoras = 0;
+                let totalEficiencia = 0;
+                let count = 0;
+
+                Object.values(this.horas).forEach(registro => {
+                    const tecnico = this.personal.find(p => p.id == registro.tecnicoId);
+                    if (!tecnico) return;
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="font-bold">${tecnico.nombre}</td>
+                        <td class="text-gray-300">${registro.mes}</td>
+                        <td class="font-mono text-yellow-400 font-bold">${registro.horas}</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <div class="progress-bar" style="width: 60px;">
+                                    <div class="progress-fill" style="width: ${registro.eficiencia}%"></div>
+                                </div>
+                                <span class="text-sm text-green-400">${registro.eficiencia}%</span>
+                            </div>
+                        </td>
+                    `;
+                    this.listaHoras.appendChild(tr);
+                    totalHoras += registro.horas;
+                    totalEficiencia += registro.eficiencia;
+                    count++;
+                });
+
+                this.totalHorasEl.textContent = totalHoras;
+                document.getElementById('eficiencia-promedio').textContent =
+                    count > 0 ? `${Math.round(totalEficiencia / count)}%` : '0%';
+            }
+
+            renderProyectosGuardados() {
+                if (this.proyectosGuardados.length === 0) {
+                    this.listaProyectosGuardados.innerHTML = '<p class="text-gray-400 text-center">No hay proyectos guardados</p>';
+                    return;
+                }
+
+                this.listaProyectosGuardados.innerHTML = '';
+                this.proyectosGuardados.forEach(proyecto => {
+                    const div = document.createElement('div');
+                    div.className = 'card card-hover';
+                    div.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                            <h4 class="text-lg font-bold text-primary-400">${proyecto.nombre}</h4>
+                            <button class="btn btn-danger btn-sm" onclick="app.eliminarProyecto('${proyecto.id}')">
+                                Eliminar
+                            </button>
+                        </div>
+                        <p class="text-gray-400 mb-2">Cliente: ${proyecto.cliente}</p>
+                        <div class="grid grid-3 text-sm">
+                            <div>
+                                <span class="text-gray-400">Horas:</span>
+                                <span class="font-bold text-yellow-400">${proyecto.totalHoras}</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-400">Costo:</span>
+                                <span class="font-bold text-green-400">$${proyecto.costoTotal.toFixed(2)}</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-400">Precio:</span>
+                                <span class="font-bold text-blue-400">$${proyecto.precioConMargen.toFixed(2)}</span>
+                            </div>
+                        </div>
+                        <div class="text-xs text-gray-500 mt-2">Creado: ${new Date(proyecto.fecha).toLocaleDateString()}</div>
+                    `;
+                    this.listaProyectosGuardados.appendChild(div);
+                });
+            }
+
+            // Delete Methods
+            eliminarGasto(id) {
+                this.gastos = this.gastos.filter(g => g.id !== id);
+                this.renderGastos();
+                this.updateDashboard();
+                this.guardarDatos();
+            }
+
+            eliminarPersonal(id) {
+                const persona = this.personal.find(p => p.id === id);
+                if (persona && persona.tipo === 'admin') {
+                    this.eliminarGasto(`admin_${id}`);
+                }
+                this.personal = this.personal.filter(p => p.id !== id);
+
+                // Remove associated hours
+                Object.keys(this.horas).forEach(key => {
+                    if (this.horas[key].tecnicoId == id) {
+                        delete this.horas[key];
+                    }
+                });
+
+                this.renderPersonal();
+                this.renderHoras();
+                this.updateDashboard();
+                this.guardarDatos();
+            }
+
+            eliminarProyecto(id) {
+                this.proyectosGuardados = this.proyectosGuardados.filter(p => p.id !== id);
+                this.renderProyectosGuardados();
+                this.guardarDatos();
+            }
+
+            // Dashboard Updates
+            updateDashboard() {
+                const totalGastos = this.gastos.reduce((sum, g) => sum + g.monto, 0);
+                const totalPersonal = this.personal.length;
+                const totalHoras = Object.values(this.horas).reduce((sum, h) => sum + (h.horas || 0), 0);
+                const costoPromedio = totalHoras > 0 ? totalGastos / totalHoras : 0;
+
+                this.dashElements.totalGastos.textContent = `$${totalGastos.toFixed(2)}`;
+                this.dashElements.totalPersonal.textContent = totalPersonal;
+                this.dashElements.totalHoras.textContent = totalHoras;
+                this.dashElements.costoPromedio.textContent = `$${costoPromedio.toFixed(2)}`;
+
+                this.updateDashboardCharts();
+            }
+
+            updateDashboardCharts() {
+                // Use requestAnimationFrame to optimize chart rendering
+                requestAnimationFrame(() => {
+                    this.createGastosTimeChart();
+                });
+                requestAnimationFrame(() => {
+                    this.createPersonalDistributionChart();
+                });
+            }
+
+            // Chart Methods
+            createGastosTimeChart() {
+                const container = document.getElementById('gastos-time-container');
+                if (!container) return;
+
+                // Clear loading and create canvas
+                container.innerHTML = '<canvas id="dashboard-gastos-time"></canvas>';
+                const ctx = document.getElementById('dashboard-gastos-time');
+                if (!ctx) return;
+
+                // Early return if no data
+                if (this.gastos.length === 0) {
+                    container.innerHTML = '<div class="chart-loading">No hay datos de gastos para mostrar</div>';
+                    return;
+                }
+
+                const gastosPorMes = this.gastos.reduce((acc, gasto) => {
+                    const mes = gasto.fecha || new Date().toISOString().slice(0, 7);
+                    acc[mes] = (acc[mes] || 0) + gasto.monto;
+                    return acc;
+                }, {});
+
+                const labels = Object.keys(gastosPorMes).sort().slice(-6); // Only last 6 months for performance
+                const data = labels.map(mes => gastosPorMes[mes]);
+
+                if (this.charts.gastosTime) {
+                    this.charts.gastosTime.destroy();
+                    this.charts.gastosTime = null;
+                }
+
+                this.charts.gastosTime = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels.map(mes => new Date(mes + '-01').toLocaleDateString('es-ES', { month: 'short', year: '2-digit' })),
+                        datasets: [{
+                            label: 'Gastos Mensuales',
+                            data: data,
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                            fill: true,
+                            tension: 0.3,
+                            borderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: {
+                            duration: 300 // Faster animation
+                        },
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: 'rgba(31, 41, 55, 0.9)',
+                                titleColor: '#d1d5db',
+                                bodyColor: '#d1d5db',
+                                borderColor: '#6366f1',
+                                borderWidth: 1
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: '#374151',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    color: '#9ca3af',
+                                    font: { size: 11 },
+                                    maxTicksLimit: 5
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    color: '#374151',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    color: '#9ca3af',
+                                    font: { size: 11 }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            createPersonalDistributionChart() {
+                const container = document.getElementById('personal-chart-container');
+                if (!container) return;
+
+                // Clear loading and create canvas
+                container.innerHTML = '<canvas id="dashboard-personal-chart"></canvas>';
+                const ctx = document.getElementById('dashboard-personal-chart');
+                if (!ctx) return;
+
+                // Early return if no data
+                if (this.personal.length === 0) {
+                    container.innerHTML = '<div class="chart-loading">No hay personal registrado</div>';
+                    return;
+                }
+
+                const counts = this.personal.reduce((acc, p) => {
+                    acc[p.tipo] = (acc[p.tipo] || 0) + 1;
+                    return acc;
+                }, {});
+
+                const typeNames = {
+                    tecnico: 'Técnicos',
+                    admin: 'Administrativos',
+                    supervisor: 'Supervisores'
+                };
+
+                const labels = Object.keys(counts).map(tipo => typeNames[tipo] || tipo);
+                const data = Object.values(counts);
+
+                if (this.charts.personalDist) {
+                    this.charts.personalDist.destroy();
+                    this.charts.personalDist = null;
+                }
+
+                this.charts.personalDist = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: data,
+                            backgroundColor: ['#6366f1', '#f59e0b', '#8b5cf6'],
+                            borderColor: '#1f2937',
+                            borderWidth: 2,
+                            hoverBackgroundColor: ['#4f46e5', '#d97706', '#7c3aed'],
+                            hoverBorderWidth: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: {
+                            duration: 400
+                        },
+                        cutout: '60%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#d1d5db',
+                                    padding: 10,
+                                    font: { size: 11 },
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(31, 41, 55, 0.9)',
+                                titleColor: '#d1d5db',
+                                bodyColor: '#d1d5db',
+                                borderColor: '#6366f1',
+                                borderWidth: 1,
+                                callbacks: {
+                                    label: function(context) {
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = Math.round((context.raw / total) * 100);
+                                        return `${context.label}: ${context.raw} (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Report Generation
+            calcularYRenderizarReporteGeneral() {
+                const totalIndirectos = this.gastos.reduce((sum, g) => sum + g.monto, 0);
+                const totalHorasValue = Object.values(this.horas).reduce((sum, h) => sum + (h.horas || 0), 0);
+                const tasaIndirecta = totalHorasValue > 0 ? totalIndirectos / totalHorasValue : 0;
+
+                // Calculate total direct costs (technical salaries)
+                const totalDirectos = this.personal.filter(p => p.tipo === 'tecnico').reduce((sum, p) => sum + p.salario, 0);
+
+                this.reportData.tasaIndirecta = tasaIndirecta;
+                this.reportData.costosTecnicos = {};
+
+                this.reporteResultados.classList.remove('hidden');
+                this.marginControl.classList.remove('hidden');
+                document.getElementById('reporte-total-indirectos').textContent = `$${totalIndirectos.toFixed(2)}`;
+                document.getElementById('reporte-total-directos').textContent = `$${totalDirectos.toFixed(2)}`;
+                document.getElementById('reporte-total-horas').textContent = totalHorasValue;
+                document.getElementById('reporte-tasa-indirecta').textContent = `$${tasaIndirecta.toFixed(2)}/h`;
+
+                // Calculate cost relationship
+                const relacionCostos = totalDirectos > 0 ? (totalIndirectos / totalDirectos * 100) : 0;
+                document.getElementById('reporte-relacion-costos').textContent = `${relacionCostos.toFixed(1)}%`;
+
+                // Calculate operational margin with standard 25% markup
+                // This shows the actual margin percentage achievable with current costs
+                const tecnicos = this.personal.filter(p => p.tipo === 'tecnico');
+                let costoTotalPromedioHora = 0;
+
+                if (tecnicos.length > 0 && totalHorasValue > 0) {
+                    // Calculate average total cost per hour including direct + indirect costs
+                    let totalCostoDirecto = 0;
+                    let totalHorasTecnicos = 0;
+
+                    tecnicos.forEach(tecnico => {
+                        const horasTecnico = Object.values(this.horas)
+                            .filter(h => h.tecnicoId == tecnico.id)
+                            .reduce((sum, h) => sum + h.horas, 0);
+
+                        if (horasTecnico > 0) {
+                            totalCostoDirecto += tecnico.salario;
+                            totalHorasTecnicos += horasTecnico;
+                        }
+                    });
+
+                    const costoDirectoPromedio = totalHorasTecnicos > 0 ? totalCostoDirecto / totalHorasTecnicos : 0;
+                    costoTotalPromedioHora = costoDirectoPromedio + tasaIndirecta;
+                }
+
+                // Standard margin calculation: if we charge cost + current margin%, what's our actual margin?
+                const precioConMargen = costoTotalPromedioHora * (1 + this.currentMargin / 100);
+                const ganancia = precioConMargen - costoTotalPromedioHora;
+                const margenReal = costoTotalPromedioHora > 0 ? (ganancia / precioConMargen * 100) : 0;
+
+                document.getElementById('reporte-roi').textContent = `${margenReal.toFixed(1)}%`;
+                document.getElementById('reporte-costo-total-hora').textContent = `$${costoTotalPromedioHora.toFixed(2)}`;
+
+                // Update margin label in KPI card
+                const margenLabel = document.querySelector('[id="reporte-roi"]').parentElement.querySelector('.stat-label');
+                margenLabel.textContent = `Margen de Ganancia (${this.currentMargin}%)`;
+
+                this.generateDetailedReport();
+                this.generateAnalysisCharts();
+                this.renderizarTabProyecto();
+            }
+
+            generateDetailedReport() {
+                const reporteTablaTecnicos = document.getElementById('reporte-tabla-tecnicos');
+                reporteTablaTecnicos.innerHTML = '';
+
+                const tecnicos = this.personal.filter(p => p.tipo === 'tecnico');
+                tecnicos.forEach(tecnico => {
+                    const horasRegistradas = Object.values(this.horas)
+                        .filter(h => h.tecnicoId == tecnico.id)
+                        .reduce((sum, h) => sum + h.horas, 0);
+
+                    const eficienciaPromedio = Object.values(this.horas)
+                        .filter(h => h.tecnicoId == tecnico.id)
+                        .reduce((sum, h, _, arr) => sum + h.eficiencia / arr.length, 0);
+
+                    const costoDirectoHora = horasRegistradas > 0 ? tecnico.salario / horasRegistradas : 0;
+                    const costoTotalHora = costoDirectoHora + this.reportData.tasaIndirecta;
+                    const productividad = eficienciaPromedio * horasRegistradas / 100;
+
+                    this.reportData.costosTecnicos[tecnico.id] = { costoDirectoHora, costoTotalHora };
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="font-bold">${tecnico.nombre}</td>
+                        <td class="font-mono">$${costoDirectoHora.toFixed(2)}</td>
+                        <td class="font-mono">$${this.reportData.tasaIndirecta.toFixed(2)}</td>
+                        <td class="font-mono font-bold text-primary-400">$${costoTotalHora.toFixed(2)}</td>
+                        <td>${eficienciaPromedio.toFixed(1)}%</td>
+                        <td class="font-bold text-green-400">${productividad.toFixed(1)}</td>
+                    `;
+                    reporteTablaTecnicos.appendChild(tr);
+                });
+            }
+
+            generateAnalysisCharts() {
+                // Use setTimeout to spread chart creation across multiple frames
+                setTimeout(() => this.generarGraficaEstructuraCostos(), 0);
+                setTimeout(() => this.generarGraficaGastos(), 50);
+                setTimeout(() => this.generarGraficaProductividad(), 100);
+                setTimeout(() => this.generarGraficaTendenciaCostos(), 150);
+                setTimeout(() => this.generarGraficaEficienciaTecnicos(), 200);
+                setTimeout(() => this.generarGraficaRentabilidad(), 250);
+            }
+
+            generarGraficaEstructuraCostos() {
+                const container = document.getElementById('estructura-costos-container');
+                if (!container) return;
+
+                // Clear loading and create canvas
+                container.innerHTML = '<canvas id="estructura-costos-chart"></canvas>';
+                const ctx = document.getElementById('estructura-costos-chart');
+                if (!ctx) return;
+
+                const totalIndirectos = this.gastos.reduce((sum, g) => sum + g.monto, 0);
+                const totalDirectos = this.personal.filter(p => p.tipo === 'tecnico').reduce((sum, p) => sum + p.salario, 0);
+
+                // Early return if no data
+                if (totalIndirectos === 0 && totalDirectos === 0) {
+                    container.innerHTML = '<div class="chart-loading">No hay datos de costos</div>';
+                    return;
+                }
+
+                const data = [totalDirectos, totalIndirectos];
+                const labels = ['Costos Directos', 'Costos Indirectos'];
+                const total = totalDirectos + totalIndirectos;
+
+                if (this.charts.estructuraCostos) {
+                    this.charts.estructuraCostos.destroy();
+                    this.charts.estructuraCostos = null;
+                }
+
+                this.charts.estructuraCostos = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: data,
+                            backgroundColor: ['#3b82f6', '#f97316'],
+                            borderColor: '#1f2937',
+                            borderWidth: 2,
+                            hoverBackgroundColor: ['#2563eb', '#ea580c'],
+                            hoverBorderWidth: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: { duration: 600 },
+                        cutout: '60%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#d1d5db',
+                                    padding: 15,
+                                    font: { size: 12 },
+                                    usePointStyle: true,
+                                    pointStyle: 'circle'
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(31, 41, 55, 0.9)',
+                                titleColor: '#d1d5db',
+                                bodyColor: '#d1d5db',
+                                borderColor: '#6366f1',
+                                borderWidth: 1,
+                                callbacks: {
+                                    label: function(context) {
+                                        const percentage = ((context.raw / total) * 100).toFixed(1);
+                                        return `${context.label}: $${context.raw.toLocaleString()} (${percentage}%)`;
+                                    },
+                                    afterLabel: function(context) {
+                                        if (context.dataIndex === 1 && totalDirectos > 0) {
+                                            const ratio = (totalIndirectos / totalDirectos * 100).toFixed(1);
+                                            return `Relación: ${ratio}% de los directos`;
+                                        }
+                                        return '';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            generarGraficaGastos() {
+                const container = document.getElementById('gastos-container');
+                if (!container) return;
+
+                // Clear loading and create canvas
+                container.innerHTML = '<canvas id="gastos-chart"></canvas>';
+                const ctx = document.getElementById('gastos-chart');
+                if (!ctx) return;
+
+                // Early return if no data
+                if (this.gastos.length === 0) {
+                    container.innerHTML = '<div class="chart-loading">No hay gastos para analizar</div>';
+                    return;
+                }
+
+                const gastosPorCategoria = this.gastos.reduce((acc, gasto) => {
+                    acc[gasto.categoria] = (acc[gasto.categoria] || 0) + gasto.monto;
+                    return acc;
+                }, {});
+
+                const labels = Object.keys(gastosPorCategoria);
+                const data = Object.values(gastosPorCategoria);
+                const backgroundColors = ['#6366f1', '#8b5cf6', '#db2777', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#64748b'];
+
+                if (this.charts.gastos) {
+                    this.charts.gastos.destroy();
+                    this.charts.gastos = null;
+                }
+
+                this.charts.gastos = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Distribución de Gastos',
+                            data,
+                            backgroundColor: backgroundColors.slice(0, labels.length),
+                            borderColor: '#1f2937',
+                            borderWidth: 2,
+                            hoverBackgroundColor: backgroundColors.slice(0, labels.length).map(color => color + 'dd'),
+                            hoverBorderWidth: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: {
+                            duration: 500
+                        },
+                        cutout: '50%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#d1d5db',
+                                    padding: 10,
+                                    font: { size: 10 },
+                                    boxWidth: 10,
+                                    usePointStyle: true
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(31, 41, 55, 0.9)',
+                                titleColor: '#d1d5db',
+                                bodyColor: '#d1d5db',
+                                borderColor: '#6366f1',
+                                borderWidth: 1,
+                                callbacks: {
+                                    label: function(context) {
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = Math.round((context.raw / total) * 100);
+                                        return `${context.label}: $${context.raw.toFixed(2)} (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            generarGraficaProductividad() {
+                const container = document.getElementById('productividad-container');
+                if (!container) return;
+
+                // Clear loading and create canvas
+                container.innerHTML = '<canvas id="productividad-chart"></canvas>';
+                const ctx = document.getElementById('productividad-chart');
+                if (!ctx) return;
+
+                const tecnicos = this.personal.filter(p => p.tipo === 'tecnico');
+
+                // Early return if no data
+                if (tecnicos.length === 0) {
+                    container.innerHTML = '<div class="chart-loading">No hay técnicos para analizar</div>';
+                    return;
+                }
+
+                const data = tecnicos.map(tecnico => {
+                    const horasRegistradas = Object.values(this.horas)
+                        .filter(h => h.tecnicoId == tecnico.id)
+                        .reduce((sum, h) => sum + h.horas, 0);
+                    const costoHora = this.reportData.costosTecnicos[tecnico.id]?.costoTotalHora || 0;
+                    return { x: horasRegistradas, y: costoHora, label: tecnico.nombre };
+                });
+
+                if (this.charts.productividad) {
+                    this.charts.productividad.destroy();
+                    this.charts.productividad = null;
+                }
+
+                this.charts.productividad = new Chart(ctx, {
+                    type: 'scatter',
+                    data: {
+                        datasets: [{
+                            label: 'Costo vs Productividad',
+                            data: data,
+                            backgroundColor: '#6366f1',
+                            borderColor: '#4f46e5',
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            pointHoverBackgroundColor: '#4338ca',
+                            pointHoverBorderColor: '#ffffff',
+                            pointHoverBorderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: {
+                            duration: 600
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: 'rgba(31, 41, 55, 0.9)',
+                                titleColor: '#d1d5db',
+                                bodyColor: '#d1d5db',
+                                borderColor: '#6366f1',
+                                borderWidth: 1,
+                                callbacks: {
+                                    title: function(context) {
+                                        return context[0].raw.label;
+                                    },
+                                    label: function(context) {
+                                        return `Horas: ${context.raw.x} | Costo/h: $${context.raw.y.toFixed(2)}`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Horas Productivas',
+                                    color: '#9ca3af',
+                                    font: { size: 11 }
+                                },
+                                grid: {
+                                    color: '#374151',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    color: '#9ca3af',
+                                    font: { size: 10 }
+                                }
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: 'Costo por Hora ($)',
+                                    color: '#9ca3af',
+                                    font: { size: 11 }
+                                },
+                                grid: {
+                                    color: '#374151',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    color: '#9ca3af',
+                                    font: { size: 10 },
+                                    callback: function(value) {
+                                        return '$' + value.toFixed(0);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            generarGraficaTendenciaCostos() {
+                const container = document.getElementById('tendencia-container');
+                if (!container) return;
+
+                // Clear loading and create canvas
+                container.innerHTML = '<canvas id="tendencia-costos-chart"></canvas>';
+                const ctx = document.getElementById('tendencia-costos-chart');
+                if (!ctx) return;
+
+                // Early return if no data
+                if (this.gastos.length === 0) {
+                    container.innerHTML = '<div class="chart-loading">No hay datos para mostrar tendencia</div>';
+                    return;
+                }
+
+                const gastosPorMes = this.gastos.reduce((acc, gasto) => {
+                    const mes = gasto.fecha || new Date().toISOString().slice(0, 7);
+                    acc[mes] = (acc[mes] || 0) + gasto.monto;
+                    return acc;
+                }, {});
+
+                const labels = Object.keys(gastosPorMes).sort().slice(-12); // Last 12 months max
+                const data = labels.map(mes => gastosPorMes[mes]);
+
+                if (this.charts.tendencia) {
+                    this.charts.tendencia.destroy();
+                    this.charts.tendencia = null;
+                }
+
+                this.charts.tendencia = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels.map(mes => new Date(mes + '-01').toLocaleDateString('es-ES', { month: 'short', year: '2-digit' })),
+                        datasets: [{
+                            label: 'Costos Mensuales',
+                            data: data,
+                            backgroundColor: 'rgba(99, 102, 241, 0.8)',
+                            borderColor: '#6366f1',
+                            borderWidth: 1,
+                            borderRadius: 4,
+                            borderSkipped: false,
+                            hoverBackgroundColor: 'rgba(99, 102, 241, 0.9)',
+                            hoverBorderColor: '#4f46e5'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: {
+                            duration: 700
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: 'rgba(31, 41, 55, 0.9)',
+                                titleColor: '#d1d5db',
+                                bodyColor: '#d1d5db',
+                                borderColor: '#6366f1',
+                                borderWidth: 1,
+                                callbacks: {
+                                    label: function(context) {
+                                        return `Costos: $${context.raw.toFixed(2)}`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: '#374151',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    color: '#9ca3af',
+                                    font: { size: 10 },
+                                    callback: function(value) {
+                                        return '$' + value.toLocaleString();
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    color: '#9ca3af',
+                                    font: { size: 10 }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            generarGraficaEficienciaTecnicos() {
+                const container = document.getElementById('eficiencia-container');
+                if (!container) return;
+
+                // Clear loading and create canvas
+                container.innerHTML = '<canvas id="eficiencia-tecnicos-chart"></canvas>';
+                const ctx = document.getElementById('eficiencia-tecnicos-chart');
+                if (!ctx) return;
+
+                const tecnicos = this.personal.filter(p => p.tipo === 'tecnico');
+
+                // Early return if no data
+                if (tecnicos.length === 0) {
+                    container.innerHTML = '<div class="chart-loading">No hay técnicos para analizar</div>';
+                    return;
+                }
+
+                const data = tecnicos.map(tecnico => {
+                    const eficiencias = Object.values(this.horas)
+                        .filter(h => h.tecnicoId == tecnico.id)
+                        .map(h => h.eficiencia);
+                    const promedio = eficiencias.length > 0 ?
+                        eficiencias.reduce((sum, e) => sum + e, 0) / eficiencias.length : 0;
+                    return promedio;
+                });
+
+                const labels = tecnicos.map(t => t.nombre.split(' ')[0]); // Only first name for space
+
+                if (this.charts.eficiencia) {
+                    this.charts.eficiencia.destroy();
+                    this.charts.eficiencia = null;
+                }
+
+                // Use bar chart if more than 5 technicians for better readability
+                const chartType = tecnicos.length > 5 ? 'bar' : 'radar';
+
+                if (chartType === 'bar') {
+                    this.charts.eficiencia = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Eficiencia Promedio (%)',
+                                data: data,
+                                backgroundColor: 'rgba(99, 102, 241, 0.8)',
+                                borderColor: '#6366f1',
+                                borderWidth: 1,
+                                borderRadius: 4,
+                                hoverBackgroundColor: 'rgba(99, 102, 241, 0.9)'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            animation: { duration: 800 },
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: 'rgba(31, 41, 55, 0.9)',
+                                    titleColor: '#d1d5db',
+                                    bodyColor: '#d1d5db',
+                                    borderColor: '#6366f1',
+                                    borderWidth: 1,
+                                    callbacks: {
+                                        label: function(context) {
+                                            return `Eficiencia: ${context.raw.toFixed(1)}%`;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    max: 100,
+                                    grid: {
+                                        color: '#374151',
+                                        drawBorder: false
+                                    },
+                                    ticks: {
+                                        color: '#9ca3af',
+                                        font: { size: 10 },
+                                        callback: function(value) {
+                                            return value + '%';
+                                        }
+                                    }
+                                },
+                                x: {
+                                    grid: { display: false },
+                                    ticks: {
+                                        color: '#9ca3af',
+                                        font: { size: 10 }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    this.charts.eficiencia = new Chart(ctx, {
+                        type: 'radar',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Eficiencia Promedio',
+                                data: data,
+                                backgroundColor: 'rgba(99, 102, 241, 0.2)',
+                                borderColor: '#6366f1',
+                                borderWidth: 2,
+                                pointBackgroundColor: '#6366f1',
+                                pointBorderColor: '#ffffff',
+                                pointHoverBackgroundColor: '#ffffff',
+                                pointHoverBorderColor: '#6366f1',
+                                pointRadius: 4,
+                                pointHoverRadius: 6
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            animation: { duration: 800 },
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: 'rgba(31, 41, 55, 0.9)',
+                                    titleColor: '#d1d5db',
+                                    bodyColor: '#d1d5db',
+                                    borderColor: '#6366f1',
+                                    borderWidth: 1,
+                                    callbacks: {
+                                        label: function(context) {
+                                            return `${context.label}: ${context.raw.toFixed(1)}%`;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                r: {
+                                    beginAtZero: true,
+                                    max: 100,
+                                    grid: {
+                                        color: '#374151',
+                                        circular: true
+                                    },
+                                    pointLabels: {
+                                        color: '#d1d5db',
+                                        font: { size: 10 }
+                                    },
+                                    ticks: {
+                                        color: '#6b7280',
+                                        font: { size: 8 },
+                                        backdropColor: 'transparent',
+                                        callback: function(value) {
+                                            return value + '%';
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            generarGraficaRentabilidad() {
+                const container = document.getElementById('rentabilidad-container');
+                if (!container) return;
+
+                // Clear loading and create canvas
+                container.innerHTML = '<canvas id="rentabilidad-chart"></canvas>';
+                const ctx = document.getElementById('rentabilidad-chart');
+                if (!ctx) return;
+
+                const tecnicos = this.personal.filter(p => p.tipo === 'tecnico');
+
+                // Early return if no data
+                if (tecnicos.length === 0) {
+                    container.innerHTML = '<div class="chart-loading">No hay técnicos para analizar rentabilidad</div>';
+                    return;
+                }
+
+                // Calculate profitability data for each technician
+                const labels = [];
+                const costData = [];
+                const revenueData = [];
+                const marginData = [];
+
+                tecnicos.forEach(tecnico => {
+                    const costoHora = this.reportData.costosTecnicos[tecnico.id]?.costoTotalHora || 0;
+                    const precioVenta = costoHora * (1 + this.currentMargin / 100); // Dynamic margin
+                    const margen = precioVenta - costoHora;
+
+                    labels.push(tecnico.nombre.split(' ')[0]); // First name only
+                    costData.push(costoHora);
+                    revenueData.push(precioVenta);
+                    marginData.push(margen);
+                });
+
+                if (this.charts.rentabilidad) {
+                    this.charts.rentabilidad.destroy();
+                    this.charts.rentabilidad = null;
+                }
+
+                this.charts.rentabilidad = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Costo por Hora',
+                                data: costData,
+                                backgroundColor: 'rgba(239, 68, 68, 0.7)',
+                                borderColor: '#ef4444',
+                                borderWidth: 1
+                            },
+                            {
+                                label: `Precio de Venta (${this.currentMargin}%)`,
+                                data: revenueData,
+                                backgroundColor: 'rgba(34, 197, 94, 0.7)',
+                                borderColor: '#22c55e',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Ganancia por Hora',
+                                data: marginData,
+                                backgroundColor: 'rgba(99, 102, 241, 0.7)',
+                                borderColor: '#6366f1',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: { duration: 800 },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    color: '#d1d5db',
+                                    font: { size: 10 },
+                                    boxWidth: 12
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(31, 41, 55, 0.9)',
+                                titleColor: '#d1d5db',
+                                bodyColor: '#d1d5db',
+                                borderColor: '#6366f1',
+                                borderWidth: 1,
+                                callbacks: {
+                                    label: function(context) {
+                                        return `${context.dataset.label}: $${context.raw.toFixed(2)}`;
+                                    },
+                                    afterBody: function(tooltipItems) {
+                                        if (tooltipItems.length > 0) {
+                                            const index = tooltipItems[0].dataIndex;
+                                            const cost = costData[index];
+                                            const revenue = revenueData[index];
+                                            const margin = revenue > 0 ? ((revenue - cost) / revenue * 100).toFixed(1) : 0;
+                                            return [`Margen: ${margin}%`];
+                                        }
+                                        return [];
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: '#374151',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    color: '#9ca3af',
+                                    font: { size: 10 },
+                                    callback: function(value) {
+                                        return '$' + value.toFixed(0);
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: {
+                                    color: '#9ca3af',
+                                    font: { size: 10 }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Project Methods
+            renderizarTabProyecto() {
+                this.listaTecnicosProyecto.innerHTML = '';
+                const tecnicos = this.personal.filter(p => p.tipo === 'tecnico');
+
+                // Update project margin field with current margin
+                const proyectoMargenField = document.getElementById('proyecto-margen');
+                if (proyectoMargenField && !proyectoMargenField.value) {
+                    proyectoMargenField.value = this.currentMargin;
+                }
+
+                if (tecnicos.length === 0) {
+                    this.listaTecnicosProyecto.innerHTML = `<p class="text-gray-400">No hay técnicos registrados. Agregue técnicos en la pestaña 'Personal'.</p>`;
+                    return;
+                }
+
+                tecnicos.forEach(tecnico => {
+                    const div = document.createElement('div');
+                    div.className = 'card hover-lift';
+                    div.style.padding = '1rem';
+                    div.style.display = 'flex';
+                    div.style.justifyContent = 'space-between';
+                    div.style.alignItems = 'center';
+                    div.innerHTML = `
+                        <div style="flex: 1;">
+                            <label for="horas-proyecto-${tecnico.id}" class="form-label font-bold">${tecnico.nombre}</label>
+                            <div class="text-sm text-gray-400">Costo/hora: $${(this.reportData.costosTecnicos[tecnico.id]?.costoTotalHora || 0).toFixed(2)}</div>
+                        </div>
+                        <input type="number" id="horas-proyecto-${tecnico.id}" data-tecnico-id="${tecnico.id}"
+                               class="form-input" style="width: 100px;" placeholder="0" min="0" step="0.5">
+                    `;
+                    this.listaTecnicosProyecto.appendChild(div);
+                });
+            }
+
+            calcularProyecto() {
+                if (Object.keys(this.reportData.costosTecnicos).length === 0) {
+                    this.showNotification('Por favor, primero genere el análisis completo.', 'error');
+                    return;
+                }
+
+                const nombreProyecto = document.getElementById('proyecto-nombre').value || 'Proyecto sin nombre';
+                const cliente = document.getElementById('proyecto-cliente').value || 'Cliente no especificado';
+                const margen = parseFloat(document.getElementById('proyecto-margen').value) || this.currentMargin;
+
+                let costoTotalProyecto = 0;
+                let totalHorasProyecto = 0;
+
+                const inputs = this.listaTecnicosProyecto.querySelectorAll('input[type="number"]');
+                inputs.forEach(input => {
+                    const horasProyecto = parseFloat(input.value) || 0;
+                    if (horasProyecto > 0) {
+                        const tecnicoId = input.dataset.tecnicoId;
+                        const costoHoraTecnico = this.reportData.costosTecnicos[tecnicoId]?.costoTotalHora || 0;
+                        costoTotalProyecto += horasProyecto * costoHoraTecnico;
+                        totalHorasProyecto += horasProyecto;
+                    }
+                });
+
+                if (totalHorasProyecto === 0) {
+                    this.showNotification('Por favor, asigne horas a al menos un técnico.', 'error');
+                    return;
+                }
+
+                const costoPromedioHoraHombre = costoTotalProyecto / totalHorasProyecto;
+                const precioConMargen = costoTotalProyecto * (1 + margen / 100);
+                const ganancia = precioConMargen - costoTotalProyecto;
+
+                // Store current project data
+                this.currentProject = {
+                    nombre: nombreProyecto,
+                    cliente: cliente,
+                    margen: margen,
+                    costoTotal: costoTotalProyecto,
+                    totalHoras: totalHorasProyecto,
+                    precioConMargen: precioConMargen,
+                    ganancia: ganancia,
+                    costoPromedioHoraHombre: costoPromedioHoraHombre
+                };
+
+                this.proyectoResultados.classList.remove('hidden');
+                document.getElementById('resultado-proyecto-nombre').textContent = nombreProyecto;
+                document.getElementById('resultado-proyecto-cliente').textContent = cliente;
+                document.getElementById('proyecto-costo-total').textContent = `$${costoTotalProyecto.toFixed(2)}`;
+                document.getElementById('proyecto-total-horas').textContent = totalHorasProyecto;
+                document.getElementById('proyecto-precio-margen').textContent = `$${precioConMargen.toFixed(2)}`;
+                document.getElementById('proyecto-ganancia').textContent = `$${ganancia.toFixed(2)}`;
+                document.getElementById('proyecto-costo-hora-hombre').textContent = `$${costoPromedioHoraHombre.toFixed(2)}`;
+            }
+
+            guardarProyecto() {
+                if (!this.currentProject) {
+                    this.showNotification('No hay proyecto calculado para guardar.', 'error');
+                    return;
+                }
+
+                const proyecto = {
+                    ...this.currentProject,
+                    id: Date.now().toString(),
+                    fecha: new Date().toISOString()
+                };
+
+                this.proyectosGuardados.push(proyecto);
+                this.renderProyectosGuardados();
+                this.guardarDatos();
+                this.showNotification('Proyecto guardado correctamente');
+
+                // Reset project form
+                this.formProyectoInfo.reset();
+                this.formProyecto.reset();
+                this.proyectoResultados.classList.add('hidden');
+                this.currentProject = null;
+            }
+        }
+
+        // Initialize the application
+        const app = new CostManagementApp();
+
+        // Make app globally available for inline event handlers
+        window.app = app;
+    </script>
+</body>
+</html>
